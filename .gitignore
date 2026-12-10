@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.env
+.venv/
+venv/
+
+# Datos generados de gran tamaño (se regeneran con el notebook)
+data/*.csv
+data/*.parquet
+!data/sample_*.csv
+
+# Power BI
+*.pbix.bak
+~$*
+
+# Sistema
+.DS_Store
+Thumbs.db
