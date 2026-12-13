@@ -1,0 +1,78 @@
+-- 03_reglas_calidad.sql
+-- Reglas de calidad sobre control_documental. Cada regla devuelve los documentos que la incumplen.
+-- Cada evaluación compara lo detectado con verdad.verdad_errores (solo para medir, no para detectar).
+SET search_path TO control_documental;
+
+-- R01: metadato obligatorio vacío
+SELECT id_documento FROM documentos
+WHERE disciplina IS NULL OR tipo IS NULL OR zona IS NULL;
+
+-- R02: metadato con valor fuera del catálogo
+SELECT id_documento FROM documentos
+WHERE (disciplina IS NOT NULL AND disciplina NOT IN (SELECT cod_disciplina FROM disciplinas))
+   OR (tipo       IS NOT NULL AND tipo       NOT IN (SELECT cod_tipo       FROM tipos_documento))
+   OR (zona       IS NOT NULL AND zona       NOT IN (SELECT cod_zona       FROM zonas));
+
+-- R03: código que no cumple la convención de nomenclatura
+SELECT id_documento FROM documentos
+WHERE codigo !~ '^(PSF|PEO)[0-9]{2}-(PRO|ING|EPC[0-9]|SUB[0-9])-(GEN|PRQ|SES|LAT)-[CEMIASG]-(DR|MD|SP|CA|RP|PR|SH|MI|CE)-[0-9]{4}$';
+
+-- R04: disciplina del código distinta de la disciplina de los metadatos
+SELECT id_documento FROM documentos
+WHERE codigo ~ '^(PSF|PEO)[0-9]{2}-(PRO|ING|EPC[0-9]|SUB[0-9])-(GEN|PRQ|SES|LAT)-[CEMIASG]-(DR|MD|SP|CA|RP|PR|SH|MI|CE)-[0-9]{4}$'
+  AND disciplina IN (SELECT cod_disciplina FROM disciplinas)
+  AND split_part(codigo, '-', 4) <> disciplina;
+
+-- ================= EVALUACIONES =================
+
+-- Evaluación de R01 (resultado: 587 aciertos, 0 falsos positivos, 0 no detectados)
+WITH detectado AS (
+  SELECT id_documento AS id FROM documentos
+  WHERE disciplina IS NULL OR tipo IS NULL OR zona IS NULL),
+real AS (
+  SELECT id FROM verdad.verdad_errores
+  WHERE error = 1 AND subtipo = 'metadato_vacio')
+SELECT
+  (SELECT COUNT(*) FROM detectado d JOIN real r USING (id)) AS aciertos,
+  (SELECT COUNT(*) FROM detectado WHERE id NOT IN (SELECT id FROM real)) AS falsos_positivos,
+  (SELECT COUNT(*) FROM real WHERE id NOT IN (SELECT id FROM detectado)) AS no_detectados;
+
+-- Evaluación de R02 (resultado: 998 aciertos, 0 falsos positivos, 0 no detectados)
+WITH detectado AS (
+  SELECT id_documento AS id FROM documentos
+  WHERE (disciplina IS NOT NULL AND disciplina NOT IN (SELECT cod_disciplina FROM disciplinas))
+     OR (tipo       IS NOT NULL AND tipo       NOT IN (SELECT cod_tipo       FROM tipos_documento))
+     OR (zona       IS NOT NULL AND zona       NOT IN (SELECT cod_zona       FROM zonas))),
+real AS (
+  SELECT id FROM verdad.verdad_errores
+  WHERE error = 1 AND subtipo = 'metadato_variante')
+SELECT
+  (SELECT COUNT(*) FROM detectado d JOIN real r USING (id)) AS aciertos,
+  (SELECT COUNT(*) FROM detectado WHERE id NOT IN (SELECT id FROM real)) AS falsos_positivos,
+  (SELECT COUNT(*) FROM real WHERE id NOT IN (SELECT id FROM detectado)) AS no_detectados;
+
+-- Evaluación de R03 (resultado: 1299 aciertos, 0 falsos positivos, 0 no detectados)
+WITH detectado AS (
+  SELECT id_documento AS id FROM documentos
+  WHERE codigo !~ '^(PSF|PEO)[0-9]{2}-(PRO|ING|EPC[0-9]|SUB[0-9])-(GEN|PRQ|SES|LAT)-[CEMIASG]-(DR|MD|SP|CA|RP|PR|SH|MI|CE)-[0-9]{4}$'),
+real AS (
+  SELECT id FROM verdad.verdad_errores
+  WHERE error = 2 AND subtipo IN ('numero_sin_ceros','separador_erroneo','disciplina_inexistente','campo_faltante'))
+SELECT
+  (SELECT COUNT(*) FROM detectado d JOIN real r USING (id)) AS aciertos,
+  (SELECT COUNT(*) FROM detectado WHERE id NOT IN (SELECT id FROM real)) AS falsos_positivos,
+  (SELECT COUNT(*) FROM real WHERE id NOT IN (SELECT id FROM detectado)) AS no_detectados;
+
+-- Evaluación de R04 (resultado: 321 aciertos, 0 falsos positivos, 0 no detectados)
+WITH detectado AS (
+  SELECT id_documento AS id FROM documentos
+  WHERE codigo ~ '^(PSF|PEO)[0-9]{2}-(PRO|ING|EPC[0-9]|SUB[0-9])-(GEN|PRQ|SES|LAT)-[CEMIASG]-(DR|MD|SP|CA|RP|PR|SH|MI|CE)-[0-9]{4}$'
+    AND disciplina IN (SELECT cod_disciplina FROM disciplinas)
+    AND split_part(codigo, '-', 4) <> disciplina),
+real AS (
+  SELECT id FROM verdad.verdad_errores
+  WHERE error = 2 AND subtipo = 'disciplina_incoherente')
+SELECT
+  (SELECT COUNT(*) FROM detectado d JOIN real r USING (id)) AS aciertos,
+  (SELECT COUNT(*) FROM detectado WHERE id NOT IN (SELECT id FROM real)) AS falsos_positivos,
+  (SELECT COUNT(*) FROM real WHERE id NOT IN (SELECT id FROM detectado)) AS no_detectados;
