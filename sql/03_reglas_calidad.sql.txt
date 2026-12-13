@@ -136,7 +136,61 @@ WHERE resultado = 'Aprobado' AND fecha_respuesta IS NULL;
 -- Resultado: 176 filas | 176 aciertos, 0 falsos positivos, 0 no detectados
 SELECT id_documento FROM documentos WHERE titulo ~ ' rev [A-Z0-9]+$';
 
+-- ================= REGLAS DE REGISTRO Y PERMISOS (R13-R19) =================
 
+-- R13: documento con canal "Correspondencia"
+-- Resultado: 356 | 356 aciertos, 0 FP, 0 no detectados
+SELECT id_documento FROM documentos WHERE canal_registro = 'Correspondencia';
+
+-- R14: transmittal formal sin ninguna línea
+-- Resultado: 60 | 60 aciertos, 0 FP, 0 no detectados
+SELECT t.id_transmittal FROM transmittals t
+WHERE t.tipo_envio = 'Formal'
+  AND NOT EXISTS (SELECT 1 FROM transmittal_documentos td WHERE td.id_transmittal = t.id_transmittal);
+
+-- R15: transmittal con documentos técnicos marcado como correspondencia
+-- Resultado: 70 | 70 aciertos, 0 FP, 0 no detectados
+SELECT t.id_transmittal FROM transmittals t
+WHERE t.tipo_envio = 'Correspondencia'
+  AND EXISTS (SELECT 1 FROM transmittal_documentos td WHERE td.id_transmittal = t.id_transmittal);
+
+-- R16: acceso activo tras la baja del usuario
+-- Resultado: 52 | 52 aciertos, 0 FP, 0 no detectados
+SELECT a.id_acceso FROM accesos a JOIN usuarios u USING (id_usuario)
+WHERE u.fecha_baja IS NOT NULL AND (a.fecha_retirada IS NULL OR a.fecha_retirada > u.fecha_baja);
+
+-- R17: usuario de baja que sigue en la lista de distribución
+-- Resultado: 51 | 51 aciertos, 0 FP, 0 no detectados
+SELECT a.id_acceso FROM accesos a JOIN usuarios u USING (id_usuario)
+WHERE u.fecha_baja IS NOT NULL AND a.recibe_distribucion;
+
+-- R18: acceso a una disciplina ajena (subcontrata fuera de su ámbito)
+-- Resultado: 34 | 34 aciertos, 0 FP, 0 no detectados
+SELECT a.id_acceso FROM accesos a JOIN usuarios u USING (id_usuario)
+WHERE u.rol NOT IN ('Project Manager','Document Controller')
+  AND ((u.id_org = 'SUB1' AND a.disciplina NOT IN ('E','I'))
+    OR (u.id_org = 'SUB2' AND a.disciplina <> 'C')
+    OR (u.id_org = 'SUB3' AND a.disciplina <> 'M')
+    OR (u.id_org = 'SUB4' AND a.disciplina <> 'A')
+    OR (u.id_org = 'SUB5' AND a.disciplina NOT IN ('C','E','M','S')));
+
+-- R19: acceso ausente (combinación usuario/proyecto/disciplina que falta en subcontratas)
+-- Resultado: 7 huecos detectados | evaluación pendiente de anotar
+-- Limitación: solo subcontratas y solo pares usuario/proyecto que conservan algún acceso
+WITH ambito(id_org, disciplina) AS (
+  VALUES ('SUB1','E'),('SUB1','I'),('SUB2','C'),('SUB3','M'),('SUB4','A'),
+         ('SUB5','C'),('SUB5','E'),('SUB5','M'),('SUB5','S')),
+usuario_proyecto AS (
+  SELECT DISTINCT a.id_usuario, a.id_proyecto, u.id_org
+  FROM accesos a JOIN usuarios u USING (id_usuario)
+  WHERE u.id_org LIKE 'SUB%' AND u.rol NOT IN ('Project Manager','Document Controller'))
+SELECT up.id_usuario, up.id_proyecto, am.disciplina
+FROM usuario_proyecto up
+JOIN ambito am ON am.id_org = up.id_org
+WHERE NOT EXISTS (
+  SELECT 1 FROM accesos a
+  WHERE a.id_usuario = up.id_usuario AND a.id_proyecto = up.id_proyecto
+    AND a.disciplina = am.disciplina);
 
 
 
