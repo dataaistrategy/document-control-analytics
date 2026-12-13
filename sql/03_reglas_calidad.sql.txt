@@ -76,3 +76,71 @@ SELECT
   (SELECT COUNT(*) FROM detectado d JOIN real r USING (id)) AS aciertos,
   (SELECT COUNT(*) FROM detectado WHERE id NOT IN (SELECT id FROM real)) AS falsos_positivos,
   (SELECT COUNT(*) FROM real WHERE id NOT IN (SELECT id FROM detectado)) AS no_detectados;
+
+-- ================= REGLAS DE REVISIONES Y FLUJO (R05-R12) =================
+
+-- R05: documento con más de una revisión vigente
+-- Resultado: 251 filas | 251 aciertos, 0 falsos positivos, 0 no detectados
+SELECT id_documento FROM revisiones
+GROUP BY id_documento
+HAVING COUNT(*) FILTER (WHERE es_vigente) > 1;
+
+-- R06: la revisión vigente no es la última (mayor num_orden) del documento
+-- Resultado: 531 filas | 531 aciertos, 0 falsos positivos, 0 no detectados
+-- Nota: se solapa con R05 (vigente_duplicada también deja una vigente que no es la última)
+SELECT DISTINCT r.id_documento
+FROM revisiones r
+WHERE r.es_vigente
+  AND r.num_orden < (SELECT MAX(num_orden) FROM revisiones x WHERE x.id_documento = r.id_documento);
+
+-- R07: salto en la secuencia de letras de revisión (A, C...)
+-- Resultado: 62 filas | 62 aciertos, 0 falsos positivos, 64 no detectados
+-- Limitación: no ve el salto en la primera revisión (no hay letra anterior); lo cubre R07b
+WITH l AS (
+  SELECT id_revision, id_documento, revision,
+         LAG(revision) OVER (PARTITION BY id_documento ORDER BY num_orden) AS rev_prev
+  FROM revisiones
+  WHERE revision ~ '^[A-Z]$')
+SELECT id_revision FROM l
+WHERE rev_prev ~ '^[A-Z]$' AND ASCII(revision) - ASCII(rev_prev) > 1;
+
+-- R07b: primera revisión con letra distinta de A, excluyendo documentos duplicados
+-- Resultado: 64 filas | R07 + R07b = 126 aciertos de 126, 0 falsos positivos, 0 no detectados
+SELECT r.id_revision
+FROM revisiones r JOIN documentos d USING (id_documento)
+WHERE r.num_orden = 1 AND r.revision ~ '^[A-Z]$' AND r.revision <> 'A'
+  AND d.titulo !~ ' rev [A-Z0-9]+$';
+
+-- R08: plazo de respuesta sin definir
+-- Resultado: 348 filas | 348 aciertos, 0 falsos positivos, 0 no detectados
+SELECT id_revision FROM revisiones WHERE plazo_dias IS NULL;
+
+-- R09: revisión sin revisor asignado
+-- Resultado: 362 filas | 362 aciertos, 0 falsos positivos, 0 no detectados
+SELECT id_revision FROM revisiones WHERE revisor IS NULL;
+
+-- R10: respuesta registrada fuera de plazo (ciclo superior a 30 días)
+-- Resultado: 341 filas | 284 aciertos, 57 falsos positivos, 12 no detectados
+-- Precisión 83 %, exhaustividad 96 %. Las respuestas naturales llegan a 45 días y las
+-- inyectadas van de 30 a 59, así que ningún umbral separa ambos grupos.
+-- Curva de umbrales (umbral: aciertos / falsos positivos):
+--   25: 296 / 230 | 30: 284 / 57 | 35: 226 / 14 | 40: 176 / 2 | 45: 130 / 0
+SELECT id_revision FROM revisiones WHERE ciclo_dias > 30;
+
+-- R11: aprobada sin respuesta registrada en el sistema
+-- Resultado: 334 filas | 334 aciertos, 0 falsos positivos, 0 no detectados
+SELECT id_revision FROM revisiones
+WHERE resultado = 'Aprobado' AND fecha_respuesta IS NULL;
+
+-- R12: documento registrado como revisión de otro (el título termina en "rev X")
+-- Resultado: 176 filas | 176 aciertos, 0 falsos positivos, 0 no detectados
+SELECT id_documento FROM documentos WHERE titulo ~ ' rev [A-Z0-9]+$';
+
+
+
+
+
+
+
+
+
