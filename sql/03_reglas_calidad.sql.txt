@@ -175,7 +175,7 @@ WHERE u.rol NOT IN ('Project Manager','Document Controller')
     OR (u.id_org = 'SUB5' AND a.disciplina NOT IN ('C','E','M','S')));
 
 -- R19: acceso ausente (combinación usuario/proyecto/disciplina que falta en subcontratas)
--- Resultado: 7 huecos detectados | evaluación pendiente de anotar
+-- Resultado: 7 huecos detectados | 7 aciertos, 0 FP, 13 no detectados.
 -- Limitación: solo subcontratas y solo pares usuario/proyecto que conservan algún acceso
 WITH ambito(id_org, disciplina) AS (
   VALUES ('SUB1','E'),('SUB1','I'),('SUB2','C'),('SUB3','M'),('SUB4','A'),
