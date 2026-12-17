@@ -34,9 +34,9 @@ SELECT d.id_documento, d.codigo, d.titulo,
         OR (d.tipo IS NOT NULL AND d.tipo NOT IN (SELECT cod_tipo FROM tipos_documento))
         OR (d.zona IS NOT NULL AND d.zona NOT IN (SELECT cod_zona FROM zonas)))::int AS r02,
        (d.codigo !~ '^(PSF|PEO)[0-9]{2}-(PRO|ING|EPC[0-9]|SUB[0-9])-(GEN|PRQ|SES|LAT)-[CEMIASG]-(DR|MD|SP|CA|RP|PR|SH|MI|CE)-[0-9]{4}$')::int AS r03,
-       (d.codigo ~ '^(PSF|PEO)[0-9]{2}-(PRO|ING|EPC[0-9]|SUB[0-9])-(GEN|PRQ|SES|LAT)-[CEMIASG]-(DR|MD|SP|CA|RP|PR|SH|MI|CE)-[0-9]{4}$'
+       COALESCE(d.codigo ~ '^(PSF|PEO)[0-9]{2}-(PRO|ING|EPC[0-9]|SUB[0-9])-(GEN|PRQ|SES|LAT)-[CEMIASG]-(DR|MD|SP|CA|RP|PR|SH|MI|CE)-[0-9]{4}$'
         AND d.disciplina IN (SELECT cod_disciplina FROM disciplinas)
-        AND split_part(d.codigo,'-',4) <> d.disciplina)::int AS r04,
+        AND split_part(d.codigo,'-',4) <> d.disciplina, false)::int AS r04,
        COALESCE(v.r05,false)::int AS r05,
        COALESCE(v.r06,false)::int AS r06,
        COALESCE(v.r07,false)::int AS r07,
