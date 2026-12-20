@@ -1,10 +1,10 @@
 # Document control: data quality in energy projects
 
-🇬🇧 English · 🇪🇸 [Leer en español](README.es.md)
+**English** · [Leer en español](README.es.md)
 
 A portfolio project built on **synthetic data**: 20,176 documents from 6 projects (solar and wind) with known documentation errors injected into them, 19 SQL rules to detect those errors, and a Power BI dashboard that measures how accurate each rule is and where the errors concentrate.
 
-!\[Dashboard overview](powerbi/dashboard\_01\_resumen.png)
+<img src="powerbi/dashboard\_01\_resumen.png" alt="Dashboard overview" width="100%">
 
 > The dashboard labels are in Spanish; each page is explained below.
 
@@ -153,19 +153,19 @@ The Power BI report has four pages. Each one answers a different question.
 
 **1. Summary.** What is the overall state of document quality? It shows the totals (documents, revisions, pending, % late), which organisations have the most documents with errors, and which rules fall short of 100%.
 
-!\[Summary](powerbi/dashboard\_01\_resumen.png)
+<img src="powerbi/dashboard\_01\_resumen.png" alt="Summary" width="100%">
 
 **2. Quality by organisation and project.** Where do the errors concentrate? It can be filtered by project, organisation, discipline and technology, and shows how many documents break each rule.
 
-!\[Quality by organisation and project](powerbi/dashboard\_02\_calidad.png)
+<img src="powerbi/dashboard\_02\_calidad.png" alt="Quality by organisation and project" width="100%">
 
 **3. Revisions and deadlines.** Are responses on time? It shows the distribution of review-cycle days, the percentage of late reviews (over 15 days) by organisation, the monthly trend, and compliance by issue status.
 
-!\[Revisions and deadlines](powerbi/dashboard\_03\_revisiones.png)
+<img src="powerbi/dashboard\_03\_revisiones.png" alt="Revisions and deadlines" width="100%">
 
 **4. Rules and methodology.** How well does each rule detect the errors? It compares what each SQL rule detects against the truth table, using precision (of what it flags, how much is a real error) and recall (of the real errors, how many it finds), and lists the known limits.
 
-!\[Rules and methodology](powerbi/dashboard\_04\_reglas.png)
+<img src="powerbi/dashboard\_04\_reglas.png" alt="Rules and methodology" width="100%">
 
 ## Limitations
 

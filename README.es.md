@@ -1,10 +1,10 @@
 # Control documental: calidad del dato en proyectos de energía
 
-🇬🇧 [Read in English](README.md) · 🇪🇸 Español
+[Read in English](README.md) · **Español**
 
 Proyecto de portfolio con **datos sintéticos**: 20.176 documentos de 6 proyectos (solares y eólicos) en los que se inyectaron errores documentales conocidos, 19 reglas SQL para detectarlos y un dashboard en Power BI que mide cuánto acierta cada regla y dónde se concentran los errores.
 
-!\[Resumen del dashboard](powerbi/dashboard\_01\_resumen.png)
+<img src="powerbi/dashboard\_01\_resumen.png" alt="Resumen del dashboard" width="100%">
 
 ## Por qué este proyecto
 
@@ -151,19 +151,19 @@ El informe de Power BI tiene cuatro páginas. Cada una responde a una pregunta d
 
 **1. Resumen.** ¿Cómo está la calidad documental en conjunto? Muestra los totales (documentos, revisiones, pendientes, % fuera de plazo), qué organizaciones tienen más documentos con error y qué reglas no llegan al 100 %.
 
-!\[Resumen](powerbi/dashboard\_01\_resumen.png)
+<img src="powerbi/dashboard\_01\_resumen.png" alt="Resumen" width="100%">
 
 **2. Calidad por organización y proyecto.** ¿Dónde se concentran los errores? Permite filtrar por proyecto, organización, disciplina y tecnología, y ver cuántos documentos incumplen cada regla.
 
-!\[Calidad por organización y proyecto](powerbi/dashboard\_02\_calidad.png)
+<img src="powerbi/dashboard\_02\_calidad.png" alt="Calidad por organización y proyecto" width="100%">
 
 **3. Revisiones y plazos.** ¿Se responde a tiempo? Muestra la distribución de días de ciclo de revisión, el porcentaje fuera de plazo (más de 15 días) por organización, su evolución mensual y el cumplimiento según el estado de emisión.
 
-!\[Revisiones y plazos](powerbi/dashboard\_03\_revisiones.png)
+<img src="powerbi/dashboard\_03\_revisiones.png" alt="Revisiones y plazos" width="100%">
 
 **4. Reglas y metodología.** ¿Qué tan bien detecta cada regla los errores? Compara lo que detecta cada regla SQL con la tabla de verdad, mediante precisión (de lo que marca, cuánto es error real) y exhaustividad (de los errores reales, cuántos encuentra), y recoge los límites conocidos.
 
-!\[Reglas y metodología](powerbi/dashboard\_04\_reglas.png)
+<img src="powerbi/dashboard\_04\_reglas.png" alt="Reglas y metodología" width="100%">
 
 ## Limitaciones
 
