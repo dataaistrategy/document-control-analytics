@@ -207,4 +207,4 @@ MIT. See the [`LICENSE`](LICENSE) file.
 
 ---
 
-**Author:** Lina Manjarrés Usaquén · [www.linkedin.com/in/dataaistrategy](https://www.linkedin.com/in/dataaistrategy)
+**Author:** Lina Manjarrés Usaquén · [www.linkedin.com/in/dataaistrategy](https://www.linkedin.com/in/dataaistrategy) · [lmanjaus@outlook.es](mailto:lmanjaus@outlook.es)
