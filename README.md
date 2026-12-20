@@ -49,7 +49,7 @@ Example: PSF01-ING-SES-E-DR-0012
 Validation regular expression:
 
 ```
-^(PSF|PEO)\\d{2}-(PRO|ING|EPC\\d|SUB\\d)-(GEN|PRQ|SES|LAT)-\[CEMIASG]-(DR|MD|SP|CA|RP|PR|SH|MI|CE)-\\d{4}$
+^(PSF|PEO)\\\\d{2}-(PRO|ING|EPC\\\\d|SUB\\\\d)-(GEN|PRQ|SES|LAT)-\\\[CEMIASG]-(DR|MD|SP|CA|RP|PR|SH|MI|CE)-\\\\d{4}$
 ```
 
 Seven disciplines: C (civil), E (electrical), M (mechanical), I (instrumentation and control), A (environment), S (health and safety) and G (general / project management). The issue status (IFR, IFA, IFC, ASB) and the revision are **not** part of the code: they are separate metadata. Full details in [`docs/convencion\_nomenclatura.md`](docs/convencion_nomenclatura.md) (in Spanish).
@@ -94,7 +94,7 @@ document-control-analytics/
 │   └── convencion\_nomenclatura.md
 ├── notebooks/
 │   └── 01\_generador\_dataset.ipynb
-├── data/                      # only the sample\_\*.csv files are versioned
+├── data/                      # only the sample\_\\\*.csv files are versioned
 ├── sql/
 │   ├── 01\_esquema.sql
 │   ├── 02\_perfilado.sql
@@ -105,7 +105,7 @@ document-control-analytics/
 └── powerbi/
     ├── calidad\_documental.pbix
     ├── tema\_calidad.json
-    └── dashboard\_0X\_\*.png
+    └── dashboard\_0X\_\\\*.png
 ```
 
 ## Results
@@ -199,7 +199,7 @@ The Power BI report has four pages. Each one answers a different question.
 5. Run the scripts `sql/02\_…` to `sql/06\_…` in order.
 6. Open `powerbi/calidad\_documental.pbix`, adjust the data source (server `localhost`, database `document\_control`, user `docontrol`, basic authentication, no encryption locally) and refresh.
 
-Only a few `sample\_\*.csv` files are versioned in `data/`; the full CSV files are regenerated with the notebook.
+Only a few `sample\_\\\*.csv` files are versioned in `data/`; the full CSV files are regenerated with the notebook.
 
 ## License
 

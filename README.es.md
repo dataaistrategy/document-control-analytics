@@ -47,7 +47,7 @@ Ejemplo: PSF01-ING-SES-E-DR-0012
 Expresión regular de validación:
 
 ```
-^(PSF|PEO)\\d{2}-(PRO|ING|EPC\\d|SUB\\d)-(GEN|PRQ|SES|LAT)-\[CEMIASG]-(DR|MD|SP|CA|RP|PR|SH|MI|CE)-\\d{4}$
+^(PSF|PEO)\\\\\\\\d{2}-(PRO|ING|EPC\\\\\\\\d|SUB\\\\\\\\d)-(GEN|PRQ|SES|LAT)-\\\\\\\[CEMIASG]-(DR|MD|SP|CA|RP|PR|SH|MI|CE)-\\\\\\\\d{4}$
 ```
 
 Siete disciplinas: C (civil), E (eléctrica), M (mecánica), I (instrumentación y control), A (medio ambiente), S (seguridad y salud) y G (general / gestión de proyecto). El estado de emisión (IFR, IFA, IFC, ASB) y la revisión **no** forman parte del código: son metadatos aparte. Detalle completo en [`docs/convencion\_nomenclatura.md`](docs/convencion_nomenclatura.md).
@@ -92,7 +92,7 @@ document-control-analytics/
 │   └── convencion\_nomenclatura.md
 ├── notebooks/
 │   └── 01\_generador\_dataset.ipynb
-├── data/                      # solo se versionan los sample\_\*.csv
+├── data/                      # solo se versionan los sample\_\\\\\\\*.csv
 ├── sql/
 │   ├── 01\_esquema.sql
 │   ├── 02\_perfilado.sql
@@ -103,7 +103,7 @@ document-control-analytics/
 └── powerbi/
     ├── calidad\_documental.pbix
     ├── tema\_calidad.json
-    └── dashboard\_0X\_\*.png
+    └── dashboard\_0X\_\\\\\\\*.png
 ```
 
 ## Resultados
@@ -197,7 +197,7 @@ El informe de Power BI tiene cuatro páginas. Cada una responde a una pregunta d
 5. Ejecuta en orden los scripts `sql/02\_…` a `sql/06\_…`.
 6. Abre `powerbi/calidad\_documental.pbix`, ajusta el origen de datos (servidor `localhost`, base `document\_control`, usuario `docontrol`, autenticación básica, sin cifrado en local) y actualiza.
 
-En `data/` solo se versionan unos archivos `sample\_\*.csv`; los CSV completos se regeneran con el notebook.
+En `data/` solo se versionan unos archivos `sample\_\\\\\\\*.csv`; los CSV completos se regeneran con el notebook.
 
 ## Licencia
 
