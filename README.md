@@ -78,7 +78,7 @@ Python notebook  →  CSV (data/)  →  PostgreSQL  →  SQL rules R01–R19  �
 ```
 
 - **Python** (pandas, numpy, faker): first generates a clean dataset, then injects the errors and records them in the truth table.
-- **PostgreSQL**: two schemas, `control_documental` (the data) and `verdad` (the real errors).
+- **PostgreSQL**: two schemas, `control_documental` (the data) and `verdad` (the real errors). Every table and column is described in the [data dictionary](docs/diccionario_datos.md) (in Spanish).
 - **SQL**: profiling, 19 quality rules (R01–R19), a view with one row per document, and a table with the evaluation of each rule.
 - **Power BI**: import-mode model, custom theme and four pages.
 
@@ -91,7 +91,8 @@ document-control-analytics/
 ├── LICENSE
 ├── requirements.txt
 ├── docs/
-│   └── convencion_nomenclatura.md
+│   ├── convencion_nomenclatura.md
+│   └── diccionario_datos.md
 ├── notebooks/
 │   └── 01_generador_dataset.ipynb
 ├── data/                      # only the sample_*.csv files are versioned
@@ -114,7 +115,8 @@ document-control-analytics/
 
 **Precision**: of what a rule flags, the share that is a real error. **Recall**: of the real errors, the share the rule finds.
 
-- **17 of the 19 rules** reach 100% precision and 100% recall. Average per rule: 99% precision and 96% recall.
+- **16 of the 19 rules** reach 100% precision and 100% recall. Average per rule: 99% precision and 96% recall.
+- **R04** (code discipline inconsistent with the metadata): 100% precision and 96% recall (321 of 333 cases). It cannot evaluate the 12 cases where the metadata discipline is empty or outside the catalogue, which R01 and R02 do detect.
 - **R10** (late response, more than 30 days): 83% precision and 96% recall (284 hits, 57 false positives and 12 undetected errors). The threshold is a trade-off between the two metrics:
 
 | Threshold (days) | Hits | False positives | Precision | Recall |
@@ -178,15 +180,14 @@ The Power BI report has four pages. Each one answers a different question.
 
 ### What I learned
 
-- **Always validate against a known truth.** Evaluating each rule with precision and recall shows where they fail (R10 and R19), which a simple count of errors does not.
+- **Always validate against a known truth.** Evaluating each rule with precision and recall shows where they fail (R04, R10 and R19), which a simple count of errors does not.
 - **Beware of NULLs in SQL.** One of the rules returned NULL when the discipline was missing, and rows were dropped when summing the view's indicators: 3,287 documents with errors in SQL against the correct 3,458 in Power BI. It was fixed with `COALESCE`.
 - **Thresholds are decisions**, not details: they should be shown with their trade-off curve.
 
 ### Next steps
 
-1. **Data dictionary.** A table in `docs/` with every table, column and meaning, to document the model before extending it further.
-2. **Examples per rule.** For each rule from R01 to R19, an example document that breaks it and an explanation of why, building on the data dictionary.
-3. **Scale to 100,000 documents.** With the model and rules documented, regenerate the dataset five times larger, create indexes in PostgreSQL and compare query times before and after.
+1. **Examples per rule.** For each rule from R01 to R19, an example document that breaks it and an explanation of why, building on the data dictionary.
+2. **Scale to 100,000 documents.** With the model and rules documented, regenerate the dataset five times larger, create indexes in PostgreSQL and compare query times before and after.
 
 ## How to reproduce it
 

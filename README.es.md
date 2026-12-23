@@ -76,7 +76,7 @@ Notebook Python  →  CSV (data/)  →  PostgreSQL  →  Reglas SQL R01–R19  �
 ```
 
 - **Python** (pandas, numpy, faker): genera primero un dataset limpio y después inyecta los errores, registrándolos en la tabla de verdad.
-- **PostgreSQL**: dos esquemas, `control_documental` (los datos) y `verdad` (los errores reales).
+- **PostgreSQL**: dos esquemas, `control_documental` (los datos) y `verdad` (los errores reales). Todas las tablas y columnas están descritas en el [diccionario de datos](docs/diccionario_datos.md).
 - **SQL**: perfilado, 19 reglas de calidad (R01–R19), una vista con una fila por documento y una tabla con la evaluación de cada regla.
 - **Power BI**: modelo en modo importación, tema propio y cuatro páginas.
 
@@ -89,7 +89,8 @@ document-control-analytics/
 ├── LICENSE
 ├── requirements.txt
 ├── docs/
-│   └── convencion_nomenclatura.md
+│   ├── convencion_nomenclatura.md
+│   └── diccionario_datos.md
 ├── notebooks/
 │   └── 01_generador_dataset.ipynb
 ├── data/                      # solo se versionan los sample_*.csv
@@ -112,7 +113,8 @@ document-control-analytics/
 
 **Precisión**: de lo que marca la regla, qué parte es error real. **Exhaustividad**: de los errores reales, qué parte encuentra la regla.
 
-- **17 de las 19 reglas** alcanzan 100 % de precisión y 100 % de exhaustividad. Media por regla: 99 % de precisión y 96 % de exhaustividad.
+- **16 de las 19 reglas** alcanzan 100 % de precisión y 100 % de exhaustividad. Media por regla: 99 % de precisión y 96 % de exhaustividad.
+- **R04** (disciplina del código incoherente con los metadatos): 100 % de precisión y 96 % de exhaustividad (321 de 333 casos). No puede evaluar los 12 casos en que la disciplina de los metadatos está vacía o fuera de catálogo, que sí detectan R01 y R02.
 - **R10** (respuesta fuera de plazo, más de 30 días): 83 % de precisión y 96 % de exhaustividad (284 aciertos, 57 falsos positivos y 12 errores sin detectar). El umbral es un compromiso entre ambas métricas:
 
 | Umbral (días) | Aciertos | Falsos positivos | Precisión | Exhaustividad |
@@ -176,15 +178,14 @@ El informe de Power BI tiene cuatro páginas. Cada una responde a una pregunta d
 
 ### Lo que aprendí
 
-- **Validar siempre contra una verdad conocida.** Evaluar cada regla con precisión y exhaustividad deja ver dónde fallan (R10 y R19), cosa que un simple recuento de errores no muestra.
+- **Validar siempre contra una verdad conocida.** Evaluar cada regla con precisión y exhaustividad deja ver dónde fallan (R04, R10 y R19), cosa que un simple recuento de errores no muestra.
 - **Cuidado con los NULL en SQL.** Una de las reglas devolvía NULL cuando faltaba la disciplina, y al sumar los indicadores de la vista se descartaban filas: 3.287 documentos con error en SQL frente a los 3.458 correctos en Power BI. Se resolvió con `COALESCE`.
 - **Los umbrales son decisiones**, no detalles: conviene mostrarlos con su curva de compromiso.
 
 ### Siguientes pasos
 
-1. **Diccionario de datos.** Una tabla en `docs/` con cada tabla, columna y significado, para dejar documentado el modelo antes de seguir ampliándolo.
-2. **Ejemplos por regla.** Para cada regla de R01 a R19, un documento de ejemplo que la incumple y la explicación de por qué, apoyándose en el diccionario de datos.
-3. **Escalar a 100.000 documentos.** Con el modelo y las reglas ya documentados, regenerar el dataset con un tamaño cinco veces mayor, crear índices en PostgreSQL y comparar los tiempos de consulta antes y después.
+1. **Ejemplos por regla.** Para cada regla de R01 a R19, un documento de ejemplo que la incumple y la explicación de por qué, apoyándose en el diccionario de datos.
+2. **Escalar a 100.000 documentos.** Con el modelo y las reglas ya documentados, regenerar el dataset con un tamaño cinco veces mayor, crear índices en PostgreSQL y comparar los tiempos de consulta antes y después.
 
 ## Cómo reproducirlo
 

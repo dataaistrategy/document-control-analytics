@@ -20,7 +20,7 @@ INSERT INTO resumen_calidad
 ('R01','Metadato obligatorio vacío',1,587,587,0,0),
 ('R02','Metadato fuera de catálogo',1,998,998,0,0),
 ('R03','Código fuera de convención',2,1299,1299,0,0),
-('R04','Disciplina del código incoherente con metadatos',2,321,321,0,0),
+('R04','Disciplina del código incoherente con metadatos',2,321,321,0,12),
 ('R05','Más de una revisión vigente',3,251,251,0,0),
 ('R06','Revisión vigente no es la última',3,531,531,0,0),
 ('R07','Salto en la secuencia de revisiones (R07+R07b)',3,126,126,0,0),
@@ -44,31 +44,3 @@ UPDATE resumen_calidad SET
 GRANT SELECT ON resumen_calidad TO docontrol;
 
 SELECT * FROM resumen_calidad ORDER BY regla;
-
--- Errores por organización (el hallazgo del error 7)
-CREATE OR REPLACE VIEW v_calidad_por_originador AS
-WITH fallos AS (
-  SELECT id_documento FROM documentos WHERE disciplina IS NULL OR tipo IS NULL OR zona IS NULL
-  UNION
-  SELECT id_documento FROM documentos
-   WHERE (disciplina IS NOT NULL AND disciplina NOT IN (SELECT cod_disciplina FROM disciplinas))
-      OR (tipo IS NOT NULL AND tipo NOT IN (SELECT cod_tipo FROM tipos_documento))
-      OR (zona IS NOT NULL AND zona NOT IN (SELECT cod_zona FROM zonas))
-  UNION
-  SELECT id_documento FROM documentos
-   WHERE codigo !~ '^(PSF|PEO)[0-9]{2}-(PRO|ING|EPC[0-9]|SUB[0-9])-(GEN|PRQ|SES|LAT)-[CEMIASG]-(DR|MD|SP|CA|RP|PR|SH|MI|CE)-[0-9]{4}$'
-  UNION
-  SELECT id_documento FROM documentos WHERE titulo ~ ' rev [A-Z0-9]+$'
-  UNION
-  SELECT id_documento FROM documentos WHERE canal_registro = 'Correspondencia'
-)
-SELECT d.originador,
-       COUNT(*) AS documentos,
-       COUNT(f.id_documento) AS con_error,
-       ROUND(100.0 * COUNT(f.id_documento) / COUNT(*), 1) AS pct_error
-FROM documentos d LEFT JOIN fallos f USING (id_documento)
-GROUP BY d.originador;
-
-GRANT SELECT ON v_calidad_por_originador TO docontrol;
-
-SELECT * FROM v_calidad_por_originador ORDER BY pct_error DESC;
