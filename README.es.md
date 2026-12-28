@@ -4,6 +4,8 @@
 
 Proyecto de portfolio con **datos sintéticos**: 20.176 documentos de 6 proyectos (solares y eólicos) en los que se inyectaron errores documentales conocidos, 19 reglas SQL para detectarlos y un dashboard en Power BI que mide cuánto acierta cada regla y dónde se concentran los errores.
 
+**Versión web:** [Presentación del proyecto](https://dataaistrategy.github.io/document-control-analytics/) · [Diccionario de datos](https://dataaistrategy.github.io/document-control-analytics/diccionario.html) (ambas en español e inglés)
+
 <img src="powerbi/dashboard_01_resumen.png" alt="Resumen del dashboard" width="100%">
 
 ## Por qué este proyecto
@@ -15,7 +17,7 @@ Parto de más de diez años de experiencia en gestión documental y quería comp
 1. ¿Se pueden detectar estos errores con reglas simples en SQL, y con qué fiabilidad?
 2. ¿Dónde se concentran: en un proyecto, en una disciplina, o en la organización que emite el documento?
 
-Como no se pueden publicar datos reales de proyectos, generé un dataset sintético en el que **conozco la respuesta correcta** de antemano. Eso permite medir las reglas con precisión y exhaustividad, algo imposible con datos reales sin etiquetar.
+Como no se deben publicar datos reales de proyectos, generé un dataset sintético en el que **conozco la respuesta correcta** de antemano. Eso permite medir las reglas con precisión y exhaustividad, algo imposible con datos reales sin etiquetar.
 
 ## Los datos
 
@@ -76,7 +78,7 @@ Notebook Python  →  CSV (data/)  →  PostgreSQL  →  Reglas SQL R01–R19  �
 ```
 
 - **Python** (pandas, numpy, faker): genera primero un dataset limpio y después inyecta los errores, registrándolos en la tabla de verdad.
-- **PostgreSQL**: dos esquemas, `control_documental` (los datos) y `verdad` (los errores reales). Todas las tablas y columnas están descritas en el [diccionario de datos](docs/diccionario_datos.md).
+- **PostgreSQL**: dos esquemas, `control_documental` (los datos) y `verdad` (los errores reales). Todas las tablas y columnas están descritas en el diccionario de datos: [versión web](https://dataaistrategy.github.io/document-control-analytics/diccionario.html) (español e inglés) y [archivo Markdown](docs/diccionario_datos.md).
 - **SQL**: perfilado, 19 reglas de calidad (R01–R19), una vista con una fila por documento y una tabla con la evaluación de cada regla.
 - **Power BI**: modelo en modo importación, tema propio y cuatro páginas.
 
@@ -90,7 +92,9 @@ document-control-analytics/
 ├── requirements.txt
 ├── docs/
 │   ├── convencion_nomenclatura.md
-│   └── diccionario_datos.md
+│   ├── diccionario_datos.md
+│   ├── index.html             # web del proyecto (GitHub Pages)
+│   └── diccionario.html       # web del diccionario de datos (GitHub Pages)
 ├── notebooks/
 │   └── 01_generador_dataset.ipynb
 ├── data/                      # solo se versionan los sample_*.csv
@@ -115,7 +119,7 @@ document-control-analytics/
 
 - **16 de las 19 reglas** alcanzan 100 % de precisión y 100 % de exhaustividad. Media por regla: 99 % de precisión y 96 % de exhaustividad.
 - **R04** (disciplina del código incoherente con los metadatos): 100 % de precisión y 96 % de exhaustividad (321 de 333 casos). No puede evaluar los 12 casos en que la disciplina de los metadatos está vacía o fuera de catálogo, que sí detectan R01 y R02.
-- **R10** (respuesta fuera de plazo, más de 30 días): 83 % de precisión y 96 % de exhaustividad (284 aciertos, 57 falsos positivos y 12 errores sin detectar). El umbral es un compromiso entre ambas métricas:
+- **R10** (respuesta fuera de plazo, más de 30 días): 83 % de precisión y 96 % de exhaustividad (284 aciertos, 57 falsos positivos y 12 errores no detectados). El umbral es un compromiso entre ambas métricas:
 
 | Umbral (días) | Aciertos | Falsos positivos | Precisión | Exhaustividad |
 |---:|---:|---:|---:|---:|
